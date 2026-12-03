@@ -26,6 +26,8 @@
       <nav class="nav-links" id="nav-links" aria-label="Main">
         <a href="index.html" class="active" aria-current="page">Home</a>
         <a href="catalog.html">Land for Sale</a>
+        <a href="services.html">How We Help</a>
+        <a href="land-value.html">Land Value</a>
         <a href="about.html">About</a>
         <a href="contact.html">Contact &amp; FAQ</a>
       </nav>
@@ -44,10 +46,14 @@
         <form class="search-bar" action="catalog.html" method="get" role="search">
           <div><label for="hero-state">State</label><select id="hero-state" name="state"><option value="">All states</option></select></div>
           <div><label for="hero-price">Max price</label>
-            <select id="hero-price" name="maxPrice"><option value="">Any price</option><option value="15000">Up to $15,000</option><option value="25000">Up to $25,000</option><option value="50000">Up to $50,000</option><option value="100000">Up to $100,000</option></select></div>
-          <div><label for="hero-acres">Min size</label>
-            <select id="hero-acres" name="minAcres"><option value="">Any size</option><option value="1">1+ acres</option><option value="2.5">2.5+ acres</option><option value="5">5+ acres</option><option value="10">10+ acres</option><option value="40">40+ acres</option></select></div>
-          <div style="display:flex;align-items:flex-end"><button class="btn btn--block" type="submit">Search land</button></div>
+            <select id="hero-price" name="maxPrice"><option value="">Any price</option><option value="5000">Up to $5,000</option><option value="10000">Up to $10,000</option><option value="15000">Up to $15,000</option><option value="25000">Up to $25,000</option><option value="50000">Up to $50,000</option><option value="100000">Up to $100,000</option></select></div>
+          <div><label for="hero-size">Size</label>
+            <select id="hero-size" name="size"><option value="">Any size</option><option value="0-1">Under 1 acre</option><option value="1-">1+ acres</option><option value="2.5-">2.5+ acres</option><option value="5-">5+ acres</option><option value="10-">10+ acres</option><option value="40-">40+ acres</option></select></div>
+          <div><label for="hero-use">Land use</label>
+            <select id="hero-use" name="use"><option value="">Any use</option><option value="Farm">Farm</option><option value="Residential">Residential</option><option value="Commercial">Commercial</option></select></div>
+          <div><label for="hero-status">Status</label>
+            <select id="hero-status" name="status"><option value="">For Sale</option><option value="sold">Sold</option><option value="all">All</option></select></div>
+          <div class="search-submit"><button class="btn btn--block" type="submit">Search land</button></div>
         </form>
       </div>
     </section>
@@ -122,6 +128,9 @@
           <h4>Explore</h4>
           <ul>
             <li><a href="catalog.html">Land for Sale</a></li>
+            <li><a href="services.html">How We Help</a></li>
+            <li><a href="services.html#sell">Sell Your Land</a></li>
+            <li><a href="land-value.html">Free Land Estimate</a></li>
             <li><a href="about.html">About Us</a></li>
             <li><a href="contact.html#faq">FAQ</a></li>
             <li><a href="contact.html">Contact</a></li>

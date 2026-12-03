@@ -79,7 +79,7 @@ p { margin: 0 0 1em; }
 .nav-toggle { display: none; background: none; border: 0; padding: 8px; cursor: pointer; color: var(--forest); }
 .nav-toggle svg { width: 28px; height: 28px; }
 
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .nav-toggle { display: block; order: 3; }
   .nav .btn { display: none; }
   .nav-links {
@@ -104,10 +104,11 @@ p { margin: 0 0 1em; }
 
 .search-bar {
   margin-top: 36px; background: var(--white); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
-  display: grid; grid-template-columns: 1.3fr 1fr 1fr auto; gap: 10px; max-width: 860px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 900px;
 }
+.search-submit { display: flex; align-items: flex-end; }
 .search-bar label { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; margin: 0 0 4px 4px; }
-@media (max-width: 760px) { .search-bar { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .search-bar { grid-template-columns: 1fr 1fr; } .search-bar > div:first-child, .search-submit { grid-column: 1 / -1; } }
 
 /* Forms */
 input, select, textarea {
@@ -254,3 +255,42 @@ textarea { min-height: 120px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Sold cards */
+.card--sold .card-media img { filter: grayscale(.6); }
+.card--sold .price { color: var(--muted); }
+
+/* Services */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+@media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .grid-4 { grid-template-columns: 1fr; } }
+.service { display: flex; flex-direction: column; }
+.service p { flex: 1; margin-bottom: 16px; }
+.service-link { font-weight: 600; color: var(--clay); text-decoration: none; }
+.service-link:hover { text-decoration: underline; }
+.services-sell { align-items: stretch; }
+.form-block { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: start; margin-top: 56px; scroll-margin-top: 90px; }
+.form-block h3 { font-size: 1.5rem; }
+@media (max-width: 900px) { .form-block { grid-template-columns: 1fr; gap: 20px; } }
+section[id], [id$="-form"] { scroll-margin-top: 80px; }
+.checklist { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 10px; }
+.checklist li { padding-left: 30px; position: relative; }
+.checklist li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--sand); color: var(--forest); display: grid; place-items: center; font-size: .8rem; font-weight: 700; }
+
+/* Forecast chart */
+.forecast { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; margin-top: 32px; }
+.forecast-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.forecast-head h3 { margin: 0; }
+.forecast-head label { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.forecast-head select { width: auto; min-width: 200px; }
+.fc-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
+.fc-stat { background: var(--sand-2); border-radius: 10px; padding: 14px 16px; }
+.fc-stat span { display: block; font-size: .8rem; color: var(--muted); }
+.fc-stat strong { font-family: var(--font-head); font-size: 1.5rem; color: var(--ink); }
+.trend-up { color: #1f6b3a !important; }
+.trend-down { color: #a3361a !important; }
+@media (max-width: 640px) { .fc-summary { grid-template-columns: 1fr; } }
+.fc-chart { position: relative; }
+.fc-chart svg { width: 100%; height: auto; display: block; font-family: var(--font-body); }
+.fc-tip { position: absolute; display: none; transform: translate(-50%, -100%); background: var(--ink); color: #fff; font-size: .82rem; padding: 6px 10px; border-radius: 8px; pointer-events: none; white-space: nowrap; }
+.fc-watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-12deg); font: 700 clamp(1.6rem, 6vw, 3.4rem) var(--font-body); color: rgba(27,31,29,.08); text-transform: uppercase; letter-spacing: .1em; pointer-events: none; }

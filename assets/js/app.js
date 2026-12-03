@@ -36,14 +36,14 @@
     var img = (p.images && p.images[0]) || "assets/img/parcels/prairie-1.svg";
     var st = p.status || "available";
     return (
-      '<a class="card" href="parcel.html?id=' + encodeURIComponent(p.id) + '">' +
+      '<a class="card' + (st === "sold" ? " card--sold" : "") + '" href="parcel.html?id=' + encodeURIComponent(p.id) + '">' +
         '<div class="card-media">' +
           '<img src="' + esc(img) + '" alt="' + esc(p.title) + '" loading="lazy" width="600" height="400">' +
           '<span class="badge badge--' + esc(st) + '">' + esc(STATUS[st] || st) + "</span>" +
           (p.demo ? '<span class="badge badge--demo">Demo</span>' : "") +
         "</div>" +
         '<div class="card-body">' +
-          '<span class="card-loc">' + esc(p.county) + ", " + esc(p.state) + "</span>" +
+          '<span class="card-loc">' + esc(p.county) + ", " + esc(p.state) + (p.use ? " · " + esc(p.use) : "") + "</span>" +
           '<h3 class="card-title">' + esc(p.title) + "</h3>" +
           '<div class="card-meta"><span class="price">' + money(p.price) + '</span><span class="acres">' + acres(p.acres) + "</span></div>" +
         "</div>" +
@@ -122,9 +122,15 @@
 
       // initial values from URL (?state=&minPrice=&maxPrice=&minAcres=&maxAcres=&q=)
       var params = new URLSearchParams(location.search);
-      ["state", "minPrice", "maxPrice", "minAcres", "maxAcres", "q", "status"].forEach(function (k) {
+      ["state", "use", "minPrice", "maxPrice", "minAcres", "maxAcres", "q", "status"].forEach(function (k) {
         if (params.has(k) && form.elements[k]) form.elements[k].value = params.get(k);
       });
+      // ?size=0-1 / 2.5- (from the home page search)
+      if (params.has("size")) {
+        var sz = params.get("size").split("-");
+        form.elements.minAcres.value = sz[0] && sz[0] !== "0" ? sz[0] : "";
+        form.elements.maxAcres.value = sz[1] || "";
+      }
       if (params.has("sort")) sortEl.value = params.get("sort");
 
       if (mapEl && window.L) {
@@ -140,6 +146,7 @@
       function render() {
         var f = {
           state: form.elements.state.value,
+          use: form.elements.use.value,
           q: form.elements.q.value.trim().toLowerCase(),
           status: form.elements.status.value,
           minPrice: num("minPrice"), maxPrice: num("maxPrice"),
@@ -147,7 +154,8 @@
         };
         var list = all.filter(function (p) {
           if (f.state && p.state !== f.state) return false;
-          if (f.status === "available" && p.status !== "available") return false;
+          if (f.use && p.use !== f.use) return false;
+          if (f.status === "sold" && p.status !== "sold") return false;
           if (f.status === "" && p.status === "sold") return false;
           if (f.minPrice != null && p.price < f.minPrice) return false;
           if (f.maxPrice != null && p.price > f.maxPrice) return false;
@@ -224,7 +232,7 @@
       var specs = [
         ["Parcel ID", p.id], ["Price", money(p.price)], ["Size", acres(p.acres)],
         ["Price per acre", money(p.price / p.acres)], ["State", p.state], ["County", p.county],
-        ["APN", p.apn], ["Zoning", p.zoning], ["Road access", p.access],
+        ["APN", p.apn], ["Land use", p.use], ["Zoning", p.zoning], ["Road access", p.access],
         ["Utilities", p.utilities], ["Terrain", p.terrain], ["Status", STATUS[st] || st]
       ].filter(function (r) { return r[1] != null && r[1] !== ""; });
 
@@ -251,16 +259,22 @@
             "</section>" +
           "</div>" +
           '<aside><div class="panel inquiry" id="inquiry">' +
-            "<h2>Interested in this land?</h2><p>Send a request and our team will get back to you with details, documents and next steps.</p>" +
-            document.getElementById("inquiry-template").innerHTML +
+            (st === "sold"
+              ? '<h2>This property has been sold</h2><p>Looking for something similar? Tell us what you need and we will find matching land for you.</p>' +
+                '<a class="btn btn--block" href="services.html#buy-form">Request a custom land search</a>' +
+                '<p style="margin-top:12px"><a href="catalog.html">See land for sale</a></p>'
+              : "<h2>Interested in this land?</h2><p>Send a request and our team will get back to you with details, documents and next steps.</p>" +
+                document.getElementById("inquiry-template").innerHTML) +
           "</div></aside></div>" +
         "</div>";
 
       // re-bind the inquiry form that was just inserted
       var f = root.querySelector("form");
-      f.elements.parcel.value = p.id + " — " + p.title;
-      f.elements._subject.value = "Inquiry: " + p.id + " (" + p.county + ", " + p.state + ")";
-      bindForm(f);
+      if (f) {
+        f.elements.parcel.value = p.id + " — " + p.title;
+        f.elements._subject.value = "Inquiry: " + p.id + " (" + p.county + ", " + p.state + ")";
+        bindForm(f);
+      }
 
       root.querySelectorAll(".gallery-thumbs button").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -275,6 +289,111 @@
         if (m) L.marker([p.lat, p.lng]).addTo(m).bindPopup(esc(p.title)).openPopup();
       }
     }).catch(function () { loadError(root); });
+  }
+
+  /* ---------- services: "Request" buttons preselect the service ---------- */
+  document.querySelectorAll("[data-service]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      var target = document.querySelector(a.getAttribute("href"));
+      var sel = target && target.querySelector('select[name="service"]');
+      if (sel) sel.value = a.getAttribute("data-service");
+    });
+  });
+
+  /* ---------- land value: sample forecast chart ---------- */
+  if (page === "land-value") {
+    var STATES = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming"];
+    document.querySelectorAll("select[data-states]").forEach(function (sel) {
+      STATES.forEach(function (s) { var o = document.createElement("option"); o.value = s; o.textContent = s; sel.appendChild(o); });
+    });
+    var chartSel = document.getElementById("forecast-state");
+    if (chartSel) {
+      chartSel.value = "Texas";
+      chartSel.addEventListener("change", function () { drawForecast(chartSel.value); });
+      drawForecast(chartSel.value);
+    }
+  }
+
+  // Deterministic SAMPLE series per state (not real market data).
+  function sampleSeries(state) {
+    var seed = 0;
+    for (var i = 0; i < state.length; i++) seed = (seed * 31 + state.charCodeAt(i)) % 100000;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    var base = 1500 + rnd() * 6000, drift = (rnd() - 0.4) * 0.05, pts = [];
+    var year = new Date().getFullYear();
+    for (var q = 0; q < 24; q++) {
+      base = base * (1 + drift / 4 + (rnd() - 0.5) * 0.03);
+      var y = year - 5 + Math.floor(q / 4);
+      pts.push({ label: "Q" + (q % 4 + 1) + " " + y, value: Math.round(base), forecast: q >= 20 });
+    }
+    return pts;
+  }
+
+  function drawForecast(state) {
+    var host = document.getElementById("forecast-chart");
+    if (!host) return;
+    var pts = sampleSeries(state);
+    var W = 760, H = 320, m = { t: 20, r: 20, b: 36, l: 64 };
+    var vals = pts.map(function (p) { return p.value; });
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var pad = (max - min) * 0.15 || 100; min = Math.max(0, min - pad); max = max + pad;
+    var x = function (i) { return m.l + i * (W - m.l - m.r) / (pts.length - 1); };
+    var y = function (v) { return m.t + (1 - (v - min) / (max - min)) * (H - m.t - m.b); };
+    var grid = "", ticks = 4;
+    for (var t = 0; t <= ticks; t++) {
+      var v = min + (max - min) * t / ticks, yy = y(v);
+      grid += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e6e0d4" stroke-width="1"/>' +
+              '<text x="' + (m.l - 10) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="12" fill="#5d655f">$' + Math.round(v).toLocaleString("en-US") + "</text>";
+    }
+    var xl = "";
+    pts.forEach(function (p, i) { if (i % 4 === 0) xl += '<text x="' + x(i) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="12" fill="#5d655f">' + p.label.split(" ")[1] + "</text>"; });
+    var hist = pts.filter(function (p) { return !p.forecast; });
+    var line = function (arr, off) { return arr.map(function (p, i) { return (i ? "L" : "M") + x(i + off).toFixed(1) + " " + y(p.value).toFixed(1); }).join(" "); };
+    var fc = pts.slice(19);
+    var fx = x(20);
+    var svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Sample price per acre trend for ' + esc(state) + '">' +
+      '<rect x="' + fx + '" y="' + m.t + '" width="' + (W - m.r - fx) + '" height="' + (H - m.t - m.b) + '" fill="#f6f2ea"/>' +
+      '<text x="' + (fx + 8) + '" y="' + (m.t + 16) + '" font-size="12" fill="#5d655f">Forecast</text>' +
+      grid + xl +
+      '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (H - m.b) + '" y2="' + (H - m.b) + '" stroke="#c9bfa8"/>' +
+      '<path d="' + line(hist, 0) + '" fill="none" stroke="#b5653a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="' + line(fc, 19) + '" fill="none" stroke="#b5653a" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round"/>' +
+      '<g class="fc-hover" style="display:none"><line class="fc-x" y1="' + m.t + '" y2="' + (H - m.b) + '" stroke="#5d655f" stroke-width="1"/>' +
+      '<circle class="fc-dot" r="5" fill="#b5653a" stroke="#fff" stroke-width="2"/></g>' +
+      '<rect class="fc-hit" x="' + m.l + '" y="' + m.t + '" width="' + (W - m.l - m.r) + '" height="' + (H - m.t - m.b) + '" fill="transparent"/>' +
+      "</svg>" +
+      '<div class="fc-tip" role="status" aria-live="polite"></div>' +
+      '<div class="fc-watermark">Sample data</div>';
+    host.innerHTML = svg;
+
+    var first = pts[0].value, last = pts[19].value, end = pts[pts.length - 1].value;
+    var chg = (end - last) / last * 100;
+    var up = chg >= 0;
+    document.getElementById("forecast-summary").innerHTML =
+      '<div class="fc-stat"><span>Avg. price per acre (sample)</span><strong>$' + last.toLocaleString("en-US") + "</strong></div>" +
+      '<div class="fc-stat"><span>5-year change (sample)</span><strong>' + ((last - first) / first * 100 >= 0 ? "+" : "") + ((last - first) / first * 100).toFixed(1) + "%</strong></div>" +
+      '<div class="fc-stat"><span>12-month outlook (sample)</span><strong class="' + (up ? "trend-up" : "trend-down") + '">' + (up ? "▲ Growth " : "▼ Decline ") + (up ? "+" : "") + chg.toFixed(1) + "%</strong></div>";
+
+    var svgEl = host.querySelector("svg"), hover = host.querySelector(".fc-hover"), tip = host.querySelector(".fc-tip");
+    function move(ev) {
+      var r = svgEl.getBoundingClientRect();
+      var px = (ev.clientX - r.left) * W / r.width;
+      var i = Math.max(0, Math.min(pts.length - 1, Math.round((px - m.l) / ((W - m.l - m.r) / (pts.length - 1)))));
+      var p = pts[i];
+      hover.style.display = "";
+      hover.querySelector(".fc-x").setAttribute("x1", x(i)); hover.querySelector(".fc-x").setAttribute("x2", x(i));
+      hover.querySelector(".fc-dot").setAttribute("cx", x(i)); hover.querySelector(".fc-dot").setAttribute("cy", y(p.value));
+      tip.innerHTML = "<strong>" + p.label + (p.forecast ? " · forecast" : "") + "</strong><br>$" + p.value.toLocaleString("en-US") + " / acre";
+      tip.style.display = "block";
+      var left = x(i) / W * r.width;
+      tip.style.left = Math.min(Math.max(left, 70), r.width - 70) + "px";
+      tip.style.top = (y(p.value) / H * r.height - 12) + "px";
+    }
+    var hit = host.querySelector(".fc-hit");
+    hit.addEventListener("mousemove", move);
+    hit.addEventListener("touchstart", function (e) { move(e.touches[0]); }, { passive: true });
+    hit.addEventListener("touchmove", function (e) { move(e.touches[0]); }, { passive: true });
+    hit.addEventListener("mouseleave", function () { hover.style.display = "none"; tip.style.display = "none"; });
   }
 
   // used for forms inserted after page load

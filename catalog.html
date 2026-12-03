@@ -27,6 +27,8 @@
       <nav class="nav-links" id="nav-links" aria-label="Main">
         <a href="index.html">Home</a>
         <a href="catalog.html" class="active" aria-current="page">Land for Sale</a>
+        <a href="services.html">How We Help</a>
+        <a href="land-value.html">Land Value</a>
         <a href="about.html">About</a>
         <a href="contact.html">Contact &amp; FAQ</a>
       </nav>
@@ -50,12 +52,14 @@
           <h3>Filters</h3>
           <div class="field"><label for="q">Search</label><input id="q" name="q" type="search" placeholder="County, ID, keyword"></div>
           <div class="field"><label for="state">State</label><select id="state" name="state"><option value="">All states</option></select></div>
+          <div class="field"><label for="use">Land use</label>
+            <select id="use" name="use"><option value="">Any use</option><option value="Farm">Farm</option><option value="Residential">Residential</option><option value="Commercial">Commercial</option></select></div>
           <div class="field"><label>Price, $</label>
             <div class="field-row"><input name="minPrice" type="number" min="0" step="1000" placeholder="Min" aria-label="Minimum price"><input name="maxPrice" type="number" min="0" step="1000" placeholder="Max" aria-label="Maximum price"></div></div>
           <div class="field"><label>Size, acres</label>
-            <div class="field-row"><input name="minAcres" type="number" min="0" step="0.5" placeholder="Min" aria-label="Minimum acres"><input name="maxAcres" type="number" min="0" step="0.5" placeholder="Max" aria-label="Maximum acres"></div></div>
+            <div class="field-row"><input name="minAcres" type="number" min="0" step="0.25" placeholder="Min" aria-label="Minimum acres"><input name="maxAcres" type="number" min="0" step="0.25" placeholder="Max" aria-label="Maximum acres"></div></div>
           <div class="field"><label for="status">Status</label>
-            <select id="status" name="status"><option value="">Available &amp; pending</option><option value="available">Available only</option><option value="all">Include sold</option></select></div>
+            <select id="status" name="status"><option value="">For Sale</option><option value="sold">Sold</option><option value="all">All</option></select></div>
           <button class="btn btn--ghost btn--block" type="reset">Reset filters</button>
         </form>
 
@@ -92,6 +96,9 @@
           <h4>Explore</h4>
           <ul>
             <li><a href="catalog.html">Land for Sale</a></li>
+            <li><a href="services.html">How We Help</a></li>
+            <li><a href="services.html#sell">Sell Your Land</a></li>
+            <li><a href="land-value.html">Free Land Estimate</a></li>
             <li><a href="about.html">About Us</a></li>
             <li><a href="contact.html#faq">FAQ</a></li>
             <li><a href="contact.html">Contact</a></li>
