@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7cde0"/><stop offset="1" stop-color="#eef2f5"/></linearGradient></defs>
+<rect width="1200" height="800" fill="url(#s)"/>
+<circle cx="999" cy="242" r="50" fill="#ffffff" opacity=".9"/>
+<path d="M0 800 L0 445 Q 360.0 409 720.0 436 T 1200 440 L 1200 800 Z" fill="#b9785a" opacity=".8"/>
+<path d="M0 800 L0 483 Q 300.0 437 600.0 483 T 1200 459 L 1200 800 Z" fill="#d8a86b"/>
+<path d="M0 800 L0 568 Q 300.0 523 600.0 568 T 1200 550 L 1200 800 Z" fill="#c48a4f"/>
+<path d="M0 800 L0 674 Q 300.0 651 600.0 674 T 1200 644 L 1200 800 Z" fill="#a96d3b"/>
+<rect x="250" y="639" width="12" height="60" rx="6" fill="#5d7a45"/><rect x="236" y="654" width="10" height="26" rx="5" fill="#5d7a45"/>
+<rect x="1010" y="700" width="12" height="60" rx="6" fill="#5d7a45"/><rect x="996" y="715" width="10" height="26" rx="5" fill="#5d7a45"/>
+<rect x="343" y="584" width="12" height="60" rx="6" fill="#5d7a45"/><rect x="329" y="599" width="10" height="26" rx="5" fill="#5d7a45"/>
+<rect x="889" y="553" width="12" height="60" rx="6" fill="#5d7a45"/><rect x="875" y="568" width="10" height="26" rx="5" fill="#5d7a45"/>
+<rect x="168" y="601" width="12" height="60" rx="6" fill="#5d7a45"/><rect x="154" y="616" width="10" height="26" rx="5" fill="#5d7a45"/>
+<rect x="637" y="562" width="12" height="60" rx="6" fill="#5d7a45"/><rect x="623" y="577" width="10" height="26" rx="5" fill="#5d7a45"/>
+<rect x="150" y="680" width="6" height="40" fill="#5a4632"/><rect x="260" y="680" width="6" height="40" fill="#5a4632"/><rect x="370" y="680" width="6" height="40" fill="#5a4632"/><rect x="480" y="680" width="6" height="40" fill="#5a4632"/><rect x="590" y="680" width="6" height="40" fill="#5a4632"/><rect x="700" y="680" width="6" height="40" fill="#5a4632"/><rect x="810" y="680" width="6" height="40" fill="#5a4632"/><rect x="920" y="680" width="6" height="40" fill="#5a4632"/><rect x="1030" y="680" width="6" height="40" fill="#5a4632"/>
+<path d="M150 690 H1036 M150 706 H1036" stroke="#5a4632" stroke-width="2"/>
+<rect x="24" y="736" width="190" height="40" rx="8" fill="#000" opacity=".45"/><text x="119" y="763" font-family="Arial,sans-serif" font-size="20" fill="#fff" text-anchor="middle">Demo photo</text>
+</svg>

@@ -1,0 +1,310 @@
+/* Vothera Land Trust — site scripts */
+(function () {
+  "use strict";
+
+  var CFG = window.SITE_CONFIG || {};
+  var page = document.body.getAttribute("data-page");
+
+  /* ---------- helpers ---------- */
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function money(n) {
+    return "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
+  }
+  function acres(n) {
+    var v = Number(n);
+    return v.toLocaleString("en-US", { maximumFractionDigits: 2 }) + (v === 1 ? " acre" : " acres");
+  }
+  var STATUS = { available: "Available", pending: "Pending", sold: "Sold" };
+
+  var parcelsPromise = null;
+  function loadParcels() {
+    if (!parcelsPromise) {
+      parcelsPromise = fetch(CFG.dataUrl || "data/parcels.json", { cache: "no-cache" })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    }
+    return parcelsPromise;
+  }
+  function loadError(el) {
+    el.innerHTML = '<div class="empty">Could not load listings. Please refresh the page or contact us.</div>';
+  }
+
+  function cardHTML(p) {
+    var img = (p.images && p.images[0]) || "assets/img/parcels/prairie-1.svg";
+    var st = p.status || "available";
+    return (
+      '<a class="card" href="parcel.html?id=' + encodeURIComponent(p.id) + '">' +
+        '<div class="card-media">' +
+          '<img src="' + esc(img) + '" alt="' + esc(p.title) + '" loading="lazy" width="600" height="400">' +
+          '<span class="badge badge--' + esc(st) + '">' + esc(STATUS[st] || st) + "</span>" +
+          (p.demo ? '<span class="badge badge--demo">Demo</span>' : "") +
+        "</div>" +
+        '<div class="card-body">' +
+          '<span class="card-loc">' + esc(p.county) + ", " + esc(p.state) + "</span>" +
+          '<h3 class="card-title">' + esc(p.title) + "</h3>" +
+          '<div class="card-meta"><span class="price">' + money(p.price) + '</span><span class="acres">' + acres(p.acres) + "</span></div>" +
+        "</div>" +
+      "</a>"
+    );
+  }
+
+  function fillStates(select, parcels) {
+    var states = Array.from(new Set(parcels.map(function (p) { return p.state; }))).sort();
+    states.forEach(function (s) {
+      var o = document.createElement("option");
+      o.value = s; o.textContent = s;
+      select.appendChild(o);
+    });
+  }
+
+  function makeMap(el, lat, lng, zoom) {
+    if (!window.L || !el) return null;
+    var map = L.map(el, { scrollWheelZoom: false }).setView([lat, lng], zoom);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+    return map;
+  }
+
+  /* ---------- shared: nav, contacts, year, forms ---------- */
+  var toggle = document.querySelector(".nav-toggle");
+  var links = document.querySelector(".nav-links");
+  if (toggle && links) {
+    toggle.addEventListener("click", function () {
+      var open = links.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+
+  document.querySelectorAll("[data-config]").forEach(function (el) {
+    var key = el.getAttribute("data-config");
+    var val = CFG[key];
+    if (!val) return;
+    el.textContent = val;
+    if (key === "phone" && el.tagName === "A") el.href = "tel:" + val.replace(/[^\d+]/g, "");
+    if (key === "email" && el.tagName === "A") el.href = "mailto:" + val;
+  });
+  document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
+  document.querySelectorAll("form.js-inquiry").forEach(bindForm);
+
+  /* ---------- home ---------- */
+  if (page === "home") {
+    var featuredEl = document.getElementById("featured");
+    var heroState = document.getElementById("hero-state");
+    loadParcels().then(function (all) {
+      if (heroState) fillStates(heroState, all);
+      var list = all.filter(function (p) { return p.featured && p.status !== "sold"; });
+      if (!list.length) list = all.filter(function (p) { return p.status !== "sold"; });
+      featuredEl.innerHTML = list.slice(0, 3).map(cardHTML).join("") || '<div class="empty">New listings coming soon.</div>';
+      var count = document.getElementById("stat-count");
+      if (count) count.textContent = all.filter(function (p) { return p.status !== "sold"; }).length;
+      var states = document.getElementById("stat-states");
+      if (states) states.textContent = new Set(all.map(function (p) { return p.state; })).size;
+    }).catch(function () { loadError(featuredEl); });
+  }
+
+  /* ---------- catalog ---------- */
+  if (page === "catalog") {
+    var form = document.getElementById("filters");
+    var out = document.getElementById("results");
+    var countEl = document.getElementById("result-count");
+    var sortEl = document.getElementById("sort");
+    var mapEl = document.getElementById("overview-map");
+    var map = null, markers = null;
+
+    loadParcels().then(function (all) {
+      fillStates(form.elements.state, all);
+
+      // initial values from URL (?state=&minPrice=&maxPrice=&minAcres=&maxAcres=&q=)
+      var params = new URLSearchParams(location.search);
+      ["state", "minPrice", "maxPrice", "minAcres", "maxAcres", "q", "status"].forEach(function (k) {
+        if (params.has(k) && form.elements[k]) form.elements[k].value = params.get(k);
+      });
+      if (params.has("sort")) sortEl.value = params.get("sort");
+
+      if (mapEl && window.L) {
+        map = makeMap(mapEl, 39.5, -98.35, 4);
+        markers = L.layerGroup().addTo(map);
+      }
+
+      function num(name) {
+        var v = form.elements[name].value;
+        return v === "" ? null : Number(v);
+      }
+
+      function render() {
+        var f = {
+          state: form.elements.state.value,
+          q: form.elements.q.value.trim().toLowerCase(),
+          status: form.elements.status.value,
+          minPrice: num("minPrice"), maxPrice: num("maxPrice"),
+          minAcres: num("minAcres"), maxAcres: num("maxAcres")
+        };
+        var list = all.filter(function (p) {
+          if (f.state && p.state !== f.state) return false;
+          if (f.status === "available" && p.status !== "available") return false;
+          if (f.status === "" && p.status === "sold") return false;
+          if (f.minPrice != null && p.price < f.minPrice) return false;
+          if (f.maxPrice != null && p.price > f.maxPrice) return false;
+          if (f.minAcres != null && p.acres < f.minAcres) return false;
+          if (f.maxAcres != null && p.acres > f.maxAcres) return false;
+          if (f.q) {
+            var hay = [p.id, p.title, p.state, p.county, p.description].join(" ").toLowerCase();
+            if (hay.indexOf(f.q) === -1) return false;
+          }
+          return true;
+        });
+
+        var s = sortEl.value;
+        list.sort(function (a, b) {
+          if (s === "price-asc") return a.price - b.price;
+          if (s === "price-desc") return b.price - a.price;
+          if (s === "acres-desc") return b.acres - a.acres;
+          if (s === "ppa-asc") return a.price / a.acres - b.price / b.acres;
+          return 0;
+        });
+
+        countEl.textContent = list.length + (list.length === 1 ? " property" : " properties");
+        out.innerHTML = list.length
+          ? '<div class="cards">' + list.map(cardHTML).join("") + "</div>"
+          : '<div class="empty">No properties match your filters. Try widening your search or <a href="contact.html">tell us what you are looking for</a>.</div>';
+
+        if (markers) {
+          markers.clearLayers();
+          var bounds = [];
+          list.forEach(function (p) {
+            if (typeof p.lat !== "number" || typeof p.lng !== "number") return;
+            bounds.push([p.lat, p.lng]);
+            L.marker([p.lat, p.lng]).addTo(markers).bindPopup(
+              "<strong>" + esc(p.title) + "</strong><br>" + money(p.price) + " · " + acres(p.acres) +
+              '<br><a href="parcel.html?id=' + encodeURIComponent(p.id) + '">View details</a>'
+            );
+          });
+          if (bounds.length === 1) map.setView(bounds[0], 8);
+          else if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 8 });
+        }
+
+        // keep URL shareable
+        var qp = new URLSearchParams();
+        Array.from(form.elements).forEach(function (el) { if (el.name && el.value) qp.set(el.name, el.value); });
+        if (sortEl.value !== "featured") qp.set("sort", sortEl.value);
+        history.replaceState(null, "", location.pathname + (qp.toString() ? "?" + qp : ""));
+      }
+
+      form.addEventListener("input", render);
+      form.addEventListener("submit", function (e) { e.preventDefault(); render(); });
+      form.addEventListener("reset", function () { setTimeout(render, 0); });
+      sortEl.addEventListener("change", render);
+      render();
+    }).catch(function () { loadError(out); });
+  }
+
+  /* ---------- parcel detail ---------- */
+  if (page === "parcel") {
+    var root = document.getElementById("parcel");
+    var id = new URLSearchParams(location.search).get("id");
+
+    loadParcels().then(function (all) {
+      var p = all.filter(function (x) { return x.id === id; })[0];
+      if (!p) {
+        root.innerHTML = '<div class="container section"><div class="empty"><h2>Property not found</h2><p>This listing may have been sold or removed.</p><a class="btn" href="catalog.html">Browse all land</a></div></div>';
+        return;
+      }
+      document.title = p.title + " | Vothera Land Trust";
+      var meta = document.querySelector('meta[name="description"]');
+      if (meta) meta.setAttribute("content", p.title + " — " + acres(p.acres) + " in " + p.county + ", " + p.state + " for " + money(p.price) + ".");
+
+      var st = p.status || "available";
+      var imgs = p.images && p.images.length ? p.images : ["assets/img/parcels/prairie-1.svg"];
+      var specs = [
+        ["Parcel ID", p.id], ["Price", money(p.price)], ["Size", acres(p.acres)],
+        ["Price per acre", money(p.price / p.acres)], ["State", p.state], ["County", p.county],
+        ["APN", p.apn], ["Zoning", p.zoning], ["Road access", p.access],
+        ["Utilities", p.utilities], ["Terrain", p.terrain], ["Status", STATUS[st] || st]
+      ].filter(function (r) { return r[1] != null && r[1] !== ""; });
+
+      root.innerHTML =
+        '<div class="container">' +
+          '<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="catalog.html">Land for Sale</a> / ' + esc(p.id) + "</nav>" +
+          (p.demo ? '<div class="demo-note">This is a demo listing used as a placeholder. Real properties will be added soon.</div>' : "") +
+          '<div class="parcel-head"><div><p class="eyebrow">' + esc(p.county) + ", " + esc(p.state) + " · " + esc(STATUS[st] || st) + "</p><h1>" + esc(p.title) + "</h1></div>" +
+          '<div class="parcel-price">' + money(p.price) + "</div></div>" +
+          '<div class="parcel-layout"><div>' +
+            '<div class="gallery-main"><img id="gallery-main" src="' + esc(imgs[0]) + '" alt="' + esc(p.title) + '"></div>' +
+            (imgs.length > 1 ? '<div class="gallery-thumbs">' + imgs.map(function (src, i) {
+              return '<button type="button" class="' + (i === 0 ? "active" : "") + '" data-src="' + esc(src) + '" aria-label="Show photo ' + (i + 1) + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>';
+            }).join("") + "</div>" : "") +
+            '<section class="panel"><h2>About this property</h2><p>' + esc(p.description) + "</p>" +
+              (p.features && p.features.length ? '<ul class="tags">' + p.features.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "") +
+            "</section>" +
+            '<section class="panel"><h2>Property details</h2><dl class="specs">' +
+              specs.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") +
+            "</dl></section>" +
+            '<section class="panel"><h2>Location</h2><div id="parcel-map" class="parcel-map"></div>' +
+              '<p class="coords">GPS: ' + esc(p.lat) + ", " + esc(p.lng) +
+              ' · <a href="https://www.google.com/maps?q=' + encodeURIComponent(p.lat + "," + p.lng) + '" target="_blank" rel="noopener">Open in Google Maps</a></p>' +
+            "</section>" +
+          "</div>" +
+          '<aside><div class="panel inquiry" id="inquiry">' +
+            "<h2>Interested in this land?</h2><p>Send a request and our team will get back to you with details, documents and next steps.</p>" +
+            document.getElementById("inquiry-template").innerHTML +
+          "</div></aside></div>" +
+        "</div>";
+
+      // re-bind the inquiry form that was just inserted
+      var f = root.querySelector("form");
+      f.elements.parcel.value = p.id + " — " + p.title;
+      f.elements._subject.value = "Inquiry: " + p.id + " (" + p.county + ", " + p.state + ")";
+      bindForm(f);
+
+      root.querySelectorAll(".gallery-thumbs button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.getElementById("gallery-main").src = b.getAttribute("data-src");
+          root.querySelectorAll(".gallery-thumbs button").forEach(function (x) { x.classList.remove("active"); });
+          b.classList.add("active");
+        });
+      });
+
+      if (typeof p.lat === "number" && typeof p.lng === "number") {
+        var m = makeMap(document.getElementById("parcel-map"), p.lat, p.lng, 12);
+        if (m) L.marker([p.lat, p.lng]).addTo(m).bindPopup(esc(p.title)).openPopup();
+      }
+    }).catch(function () { loadError(root); });
+  }
+
+  // used for forms inserted after page load
+  function bindForm(form) {
+    var status = form.querySelector(".form-status");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (form.querySelector('[name="_gotcha"]').value) return;
+      status.className = "form-status";
+      if (!CFG.formspreeId || CFG.formspreeId === "YOUR_FORM_ID") {
+        status.textContent = "The inquiry form is not connected yet. Please call or email us directly.";
+        status.classList.add("err");
+        return;
+      }
+      var btn = form.querySelector('button[type="submit"]');
+      var oldText = btn.textContent;
+      btn.disabled = true; btn.textContent = "Sending…";
+      fetch("https://formspree.io/f/" + encodeURIComponent(CFG.formspreeId), {
+        method: "POST", body: new FormData(form), headers: { Accept: "application/json" }
+      }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        var keep = Array.from(form.querySelectorAll("input[type=hidden]")).map(function (i) { return [i, i.value]; });
+        form.reset();
+        keep.forEach(function (k) { k[0].value = k[1]; });
+        status.textContent = "Thank you! We received your request and will contact you within one business day.";
+        status.classList.add("ok");
+      }).catch(function () {
+        status.textContent = "Sorry, something went wrong. Please try again or contact us by phone or email.";
+        status.classList.add("err");
+      }).finally(function () { btn.disabled = false; btn.textContent = oldText; });
+    });
+  }
+})();

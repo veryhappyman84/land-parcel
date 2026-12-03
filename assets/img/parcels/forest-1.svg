@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc8e8"/><stop offset="1" stop-color="#e8f2f8"/></linearGradient></defs>
+<rect width="1200" height="800" fill="url(#s)"/>
+<circle cx="980" cy="142" r="56" fill="#fff3c4" opacity=".9"/>
+<path d="M0 800 L0 478 Q 360.0 378 720.0 448 T 1200 429 L 1200 800 Z" fill="#3f6a47" opacity=".8"/>
+<path d="M0 800 L0 477 Q 300.0 433 600.0 477 T 1200 466 L 1200 800 Z" fill="#6f8f5a"/>
+<path d="M0 800 L0 563 Q 300.0 542 600.0 563 T 1200 562 L 1200 800 Z" fill="#4d7044"/>
+<path d="M0 800 L0 645 Q 300.0 596 600.0 645 T 1200 621 L 1200 800 Z" fill="#355534"/>
+<polygon points="913,441 885.4,533 940.6,533" fill="#2c4a2f"/>
+<polygon points="843,512 822.6,580 863.4,580" fill="#2c4a2f"/>
+<polygon points="423,508 393.3,607 452.7,607" fill="#2c4a2f"/>
+<polygon points="940,417 903.4,539 976.6,539" fill="#2c4a2f"/>
+<polygon points="392,473 369.8,547 414.2,547" fill="#2c4a2f"/>
+<polygon points="515,393 479.9,510 550.1,510" fill="#2c4a2f"/>
+<polygon points="960,480 936.9,557 983.1,557" fill="#2c4a2f"/>
+<polygon points="1145,451 1107.5,576 1182.5,576" fill="#2c4a2f"/>
+<polygon points="107,534 75.5,639 138.5,639" fill="#2c4a2f"/>
+<polygon points="1094,527 1056.2,653 1131.8,653" fill="#2c4a2f"/>
+<polygon points="368,419 336.2,525 399.8,525" fill="#2c4a2f"/>
+<polygon points="830,489 803.3,578 856.7,578" fill="#2c4a2f"/>
+<polygon points="179,458 153.8,542 204.2,542" fill="#2c4a2f"/>
+<polygon points="456,396 433.5,471 478.5,471" fill="#2c4a2f"/>
+<polygon points="758,369 723.8,483 792.2,483" fill="#2c4a2f"/>
+<polygon points="1002,589 973.5,684 1030.5,684" fill="#2c4a2f"/>
+<polygon points="656,473 638.0,533 674.0,533" fill="#2c4a2f"/>
+<polygon points="654,602 626.7,693 681.3,693" fill="#2c4a2f"/>
+<polygon points="1046,542 1011.8,656 1080.2,656" fill="#2c4a2f"/>
+<polygon points="262,463 240.4,535 283.6,535" fill="#2c4a2f"/>
+<polygon points="299,455 260.9,582 337.1,582" fill="#2c4a2f"/>
+<polygon points="5,434 -25.299999999999997,535 35.3,535" fill="#2c4a2f"/>
+<polygon points="602,402 578.6,480 625.4,480" fill="#2c4a2f"/>
+<polygon points="1079,529 1040.9,656 1117.1,656" fill="#2c4a2f"/>
+<polygon points="886,613 864.7,684 907.3,684" fill="#2c4a2f"/>
+<polygon points="874,504 836.2,630 911.8,630" fill="#2c4a2f"/>
+<polygon points="744,429 708.6,547 779.4,547" fill="#2c4a2f"/>
+<polygon points="807,539 781.8,623 832.2,623" fill="#2c4a2f"/>
+<polygon points="575,427 542.9,534 607.1,534" fill="#2c4a2f"/>
+<polygon points="715,612 690.1,695 739.9,695" fill="#2c4a2f"/>
+<polygon points="483,374 450.9,481 515.1,481" fill="#2c4a2f"/>
+<polygon points="348,503 319.2,599 376.8,599" fill="#2c4a2f"/>
+<polygon points="644,407 610.7,518 677.3,518" fill="#2c4a2f"/>
+<polygon points="755,522 734.3,591 775.7,591" fill="#2c4a2f"/>
+<polygon points="47,549 8.0,679 86.0,679" fill="#2c4a2f"/>
+<polygon points="52,507 22.0,607 82.0,607" fill="#2c4a2f"/>
+<polygon points="1117,358 1079.2,484 1154.8,484" fill="#2c4a2f"/>
+<polygon points="960,407 937.2,483 982.8,483" fill="#2c4a2f"/>
+<polygon points="516,484 488.1,577 543.9,577" fill="#2c4a2f"/>
+<polygon points="869,440 837.2,546 900.8,546" fill="#2c4a2f"/>
+<rect x="150" y="680" width="6" height="40" fill="#5a4632"/><rect x="260" y="680" width="6" height="40" fill="#5a4632"/><rect x="370" y="680" width="6" height="40" fill="#5a4632"/><rect x="480" y="680" width="6" height="40" fill="#5a4632"/><rect x="590" y="680" width="6" height="40" fill="#5a4632"/><rect x="700" y="680" width="6" height="40" fill="#5a4632"/><rect x="810" y="680" width="6" height="40" fill="#5a4632"/><rect x="920" y="680" width="6" height="40" fill="#5a4632"/><rect x="1030" y="680" width="6" height="40" fill="#5a4632"/>
+<path d="M150 690 H1036 M150 706 H1036" stroke="#5a4632" stroke-width="2"/>
+<rect x="24" y="736" width="190" height="40" rx="8" fill="#000" opacity=".45"/><text x="119" y="763" font-family="Arial,sans-serif" font-size="20" fill="#fff" text-anchor="middle">Demo photo</text>
+</svg>

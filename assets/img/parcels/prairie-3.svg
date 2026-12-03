@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7cde0"/><stop offset="1" stop-color="#eef2f5"/></linearGradient></defs>
+<rect width="1200" height="800" fill="url(#s)"/>
+<circle cx="983" cy="149" r="76" fill="#ffffff" opacity=".9"/>
+<path d="M0 800 L0 459 Q 360.0 414 720.0 459 T 1200 447 L 1200 800 Z" fill="#9aa36a" opacity=".8"/>
+<path d="M0 800 L0 472 Q 300.0 417 600.0 472 T 1200 432 L 1200 800 Z" fill="#c9c27a"/>
+<path d="M0 800 L0 578 Q 300.0 541 600.0 578 T 1200 542 L 1200 800 Z" fill="#a8a85a"/>
+<path d="M0 800 L0 662 Q 300.0 615 600.0 662 T 1200 654 L 1200 800 Z" fill="#8c8f45"/>
+<rect x="150" y="680" width="6" height="40" fill="#5a4632"/><rect x="260" y="680" width="6" height="40" fill="#5a4632"/><rect x="370" y="680" width="6" height="40" fill="#5a4632"/><rect x="480" y="680" width="6" height="40" fill="#5a4632"/><rect x="590" y="680" width="6" height="40" fill="#5a4632"/><rect x="700" y="680" width="6" height="40" fill="#5a4632"/><rect x="810" y="680" width="6" height="40" fill="#5a4632"/><rect x="920" y="680" width="6" height="40" fill="#5a4632"/><rect x="1030" y="680" width="6" height="40" fill="#5a4632"/>
+<path d="M150 690 H1036 M150 706 H1036" stroke="#5a4632" stroke-width="2"/>
+<rect x="24" y="736" width="190" height="40" rx="8" fill="#000" opacity=".45"/><text x="119" y="763" font-family="Arial,sans-serif" font-size="20" fill="#fff" text-anchor="middle">Demo photo</text>
+</svg>
